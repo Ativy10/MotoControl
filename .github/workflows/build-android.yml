@@ -1,0 +1,67 @@
+name: Build Motapp Local APK
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project source
+        uses: actions/checkout@v6
+
+      - name: Configure Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android API 35 packages
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      # The hosted runner installs Gradle. It generates the official wrapper
+      # files in the workspace, so the project can then build through ./gradlew.
+      - name: Install Gradle 8.9
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version=8.9 --distribution-type=bin --gradle-distribution-sha256-sum=d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Package project with generated wrapper
+        run: |
+          tar \
+            --exclude='./.git' \
+            --exclude='./.gradle' \
+            --exclude='./app/build' \
+            --exclude='./build' \
+            -czf "$RUNNER_TEMP/motapp-local-project-with-wrapper.tar.gz" .
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: motapp-local-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload complete project with Gradle Wrapper
+        uses: actions/upload-artifact@v4
+        with:
+          name: motapp-local-project-with-wrapper
+          path: ${{ runner.temp }}/motapp-local-project-with-wrapper.tar.gz
+          if-no-files-found: error
+          retention-days: 14
