@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,7 +63,7 @@ private val MotappPurple = Color(0xFF7E4C9E)
 fun MotappTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = lightColorScheme(primary = MotappGreen, secondary = MotappBlue, background = Color(0xFFF5F5F5), surface = Color.White, error = MotappRed),
-        typography = Typography(defaultFontFamily = FontFamily.SansSerif),
+        typography = Typography(),
         content = content
     )
 }
