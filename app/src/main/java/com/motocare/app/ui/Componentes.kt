@@ -3,6 +3,7 @@
 package com.motocare.app.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -63,6 +67,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -291,13 +296,85 @@ fun <T> Selector(
 }
 
 @Composable
-fun FotoMoto(ruta: String?, modifier: Modifier = Modifier) {
+fun SiluetaMoto(tipo: String?, modifier: Modifier = Modifier, tinte: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Image(
+        painter = painterResource(Siluetas.recurso(tipo)),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(tinte),
+        contentScale = ContentScale.Fit,
+        modifier = modifier
+    )
+}
+
+/** Foto de la moto; si no hay foto, se muestra la silueta de su tipo. */
+@Composable
+fun FotoMoto(ruta: String?, tipo: String?, modifier: Modifier = Modifier) {
     val archivo = remember(ruta) { ruta?.let { File(it) }?.takeIf { it.exists() } }
     if (archivo != null) {
         AsyncImage(model = archivo, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
     } else {
         Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-            Text("🏍", fontSize = 40.sp)
+            SiluetaMoto(tipo, Modifier.fillMaxSize().padding(12.dp))
+        }
+    }
+}
+
+@Composable
+fun IconoConsumible(nombre: String, emoji: String, modifier: Modifier = Modifier) {
+    val id = Iconos.recurso(nombre)
+    if (id != null) {
+        Image(painter = painterResource(id), contentDescription = null, modifier = modifier)
+    } else {
+        Box(modifier, contentAlignment = Alignment.Center) { Text(emoji, fontSize = 22.sp) }
+    }
+}
+
+/** Tarjeta de la cuadrícula "Mis componentes": anillo de desgaste con el ícono en el centro. */
+@Composable
+fun AnilloConsumible(c: Consumible, kmActual: Int, onClick: () -> Unit) {
+    val p = Calc.porcentaje(c, kmActual)
+    val color = colorDeConsumible(c, kmActual)
+    val pista = MaterialTheme.colorScheme.surfaceVariant
+
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val trazo = 8.dp.toPx()
+                    val lado = size.minDimension - trazo
+                    val esquina = Offset(trazo / 2f, trazo / 2f)
+                    drawArc(
+                        color = pista, startAngle = -90f, sweepAngle = 360f, useCenter = false,
+                        topLeft = esquina, size = Size(lado, lado), style = Stroke(trazo)
+                    )
+                    if (p > 0) {
+                        drawArc(
+                            color = color, startAngle = -90f, sweepAngle = 360f * p / 100f, useCenter = false,
+                            topLeft = esquina, size = Size(lado, lado), style = Stroke(trazo, cap = StrokeCap.Round)
+                        )
+                    }
+                }
+                IconoConsumible(c.nombre, c.icono, Modifier.size(40.dp))
+            }
+            Spacer(Modifier.height(4.dp))
+            Text("$p%", fontWeight = FontWeight.Bold, color = color, style = MaterialTheme.typography.titleSmall)
+            Text(
+                c.nombre,
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                minLines = 2,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
@@ -324,7 +401,7 @@ fun EstadoVacio(
             texto,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
         if (accion != null) {
             Spacer(Modifier.height(20.dp))

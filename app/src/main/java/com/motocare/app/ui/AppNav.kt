@@ -31,6 +31,9 @@ fun AppNav(vm: MainViewModel) {
         composable("home") { HomeScreen(vm, nav) }
         composable("profile") { PerfilScreen(vm, nav) }
         composable("agregar") { AgregarMotoScreen(vm, nav) }
+        composable("editar/{id}", arguments = argId()) { e ->
+            EditarMotoScreen(vm, nav, e.arguments?.getLong("id") ?: -1L)
+        }
 
         composable("configurar/{id}", arguments = argId()) { e ->
             ConfigurarScreen(vm, nav, e.arguments?.getLong("id") ?: -1L)

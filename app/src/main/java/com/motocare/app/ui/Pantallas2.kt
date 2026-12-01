@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -69,6 +70,7 @@ fun AgregarMotoScreen(vm: MainViewModel, nav: NavController) {
     var otroModelo by remember { mutableStateOf("") }
     var cilindraje by remember { mutableStateOf("") }
     var anio by remember { mutableStateOf<Int?>(null) }
+    var tipo by remember { mutableStateOf("CALLE") }
     var km by remember { mutableStateOf("") }
     var semana by remember { mutableStateOf("") }
     var foto by remember { mutableStateOf<String?>(null) }
@@ -110,6 +112,7 @@ fun AgregarMotoScreen(vm: MainViewModel, nav: NavController) {
                     modeloSel = ""
                     otroModelo = ""
                     cilindraje = ""
+                    tipo = "CALLE"
                 }
                 if (esOtraMarca) {
                     OutlinedTextField(
@@ -121,6 +124,7 @@ fun AgregarMotoScreen(vm: MainViewModel, nav: NavController) {
                     Selector("Modelo", modeloSel, modelos.map { it.nombre } + OTRO_MODELO, { it }) { n ->
                         modeloSel = n
                         cilindraje = modelos.firstOrNull { it.nombre == n }?.cilindraje ?: ""
+                        if (n != OTRO_MODELO) tipo = Siluetas.tipoDe(n)
                     }
                 }
                 if (pideModeloManual && marcaSel.isNotBlank()) {
@@ -139,6 +143,13 @@ fun AgregarMotoScreen(vm: MainViewModel, nav: NavController) {
                 }
                 Selector("Año", anio?.toString() ?: "", (anioActual + 1 downTo 1980).toList(), { it.toString() }) { anio = it }
 
+                if (marcaSel.isNotBlank()) {
+                    Selector("Tipo de moto (define la silueta)", Siluetas.nombre(tipo), Siluetas.tipos, { Siluetas.nombre(it) }) { tipo = it }
+                    Tarjeta {
+                        SiluetaMoto(tipo, Modifier.fillMaxWidth().height(120.dp), MaterialTheme.colorScheme.primary)
+                    }
+                }
+
                 Button(onClick = { paso = 2 }, enabled = paso1Valido, modifier = Modifier.fillMaxWidth().height(50.dp)) {
                     Text("Continuar", fontWeight = FontWeight.Bold)
                 }
@@ -152,14 +163,14 @@ fun AgregarMotoScreen(vm: MainViewModel, nav: NavController) {
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(if (foto == null) "Agregar foto (opcional)" else "Cambiar foto") }
                 if (foto != null) {
-                    FotoMoto(foto, Modifier.fillMaxWidth().height(160.dp).clip(MaterialTheme.shapes.medium))
+                    FotoMoto(foto, tipo, Modifier.fillMaxWidth().height(160.dp).clip(MaterialTheme.shapes.medium))
                 }
 
                 Button(
                     onClick = {
                         vm.agregarMoto(
                             marcaFinal, modeloFinal, anio ?: anioActual, cilindraje,
-                            km.toIntOrNull() ?: 0, semana.toIntOrNull() ?: 0, foto
+                            km.toIntOrNull() ?: 0, semana.toIntOrNull() ?: 0, foto, tipo
                         ) { id ->
                             nav.navigate("configurar/$id") { popUpTo("agregar") { inclusive = true } }
                         }
@@ -270,7 +281,7 @@ private fun DetalleConsumible(vm: MainViewModel, c: Consumible, moto: Moto, onBa
     ) {
         Tarjeta {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(c.icono, fontSize = 32.sp)
+                IconoConsumible(c.nombre, c.icono, Modifier.size(48.dp))
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(if (esRevision) "Revisión" else "Cambio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
@@ -331,5 +342,133 @@ private fun DetalleConsumible(vm: MainViewModel, c: Consumible, moto: Moto, onBa
             }
         }
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+// ---------------------------------------------------------------- Editar moto
+
+@Composable
+fun EditarMotoScreen(vm: MainViewModel, nav: NavController, motoId: Long) {
+    val motos by vm.motos.collectAsState()
+    val moto = motos?.firstOrNull { it.id == motoId }
+    if (moto == null) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = { BarraSuperior("Editar moto", onBack = { nav.popBackStack() }) }
+        ) { pad ->
+            Box(Modifier.fillMaxSize().padding(pad), Alignment.Center) { CircularProgressIndicator() }
+        }
+    } else {
+        FormularioEditar(vm, nav, moto)
+    }
+}
+
+@Composable
+private fun FormularioEditar(vm: MainViewModel, nav: NavController, moto: Moto) {
+    val marcas by vm.marcas.collectAsState(initial = emptyList())
+    var marcaSel by remember(moto.id) { mutableStateOf(moto.marca) }
+    var otraMarca by remember(moto.id) { mutableStateOf("") }
+    var modeloSel by remember(moto.id) { mutableStateOf(moto.modelo) }
+    var otroModelo by remember(moto.id) { mutableStateOf("") }
+    var cilindraje by remember(moto.id) { mutableStateOf(moto.cilindraje) }
+    var anio by remember(moto.id) { mutableStateOf<Int?>(moto.anio) }
+    var tipo by remember(moto.id) { mutableStateOf(Siluetas.tipoMoto(moto)) }
+    var km by remember(moto.id) { mutableStateOf(moto.kmActual.toString()) }
+    var semana by remember(moto.id) { mutableStateOf(moto.kmPorSemana.toString()) }
+    var foto by remember(moto.id) { mutableStateOf(moto.foto) }
+    val scope = rememberCoroutineScope()
+
+    val marcaObj = marcas.firstOrNull { it.nombre.equals(marcaSel, ignoreCase = true) }
+    val flujoModelos: Flow<List<CatModelo>> = remember(marcaObj?.id) {
+        if (marcaObj != null) vm.modelos(marcaObj.id) else flowOf(emptyList<CatModelo>())
+    }
+    val modelos by flujoModelos.collectAsState(initial = emptyList())
+
+    val esOtraMarca = marcaSel == OTRA_MARCA
+    val marcaFinal = if (esOtraMarca) otraMarca.trim() else marcaSel
+    val pideModeloManual = esOtraMarca || modeloSel == OTRO_MODELO
+    val modeloFinal = if (pideModeloManual) otroModelo.trim() else modeloSel
+    val valido = marcaFinal.isNotBlank() && modeloFinal.isNotBlank() && cilindraje.isNotBlank() &&
+        anio != null && km.isNotBlank() && semana.isNotBlank()
+    val anioActual = remember { java.time.Year.now().value }
+
+    val selectorFoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { foto = vm.copiarFoto(uri) }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { BarraSuperior("Editar moto", onBack = { nav.popBackStack() }) }
+    ) { pad ->
+        Column(
+            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Selector("Marca", marcaSel, marcas.map { it.nombre } + OTRA_MARCA, { it }) { n ->
+                marcaSel = n
+                modeloSel = ""
+                otroModelo = ""
+            }
+            if (esOtraMarca) {
+                OutlinedTextField(
+                    value = otraMarca, onValueChange = { otraMarca = it.take(30) },
+                    label = { Text("Nombre de la marca") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (!esOtraMarca) {
+                Selector("Modelo", modeloSel, modelos.map { it.nombre } + OTRO_MODELO, { it }) { n ->
+                    modeloSel = n
+                    if (n != OTRO_MODELO) {
+                        val registrado = modelos.firstOrNull { it.nombre == n }
+                        if (registrado != null) cilindraje = registrado.cilindraje
+                        tipo = Siluetas.tipoDe(n)
+                    }
+                }
+            }
+            if (pideModeloManual) {
+                OutlinedTextField(
+                    value = otroModelo, onValueChange = { otroModelo = it.take(30) },
+                    label = { Text("Nombre del modelo") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Selector("Cilindraje", Textos.cilindraje(cilindraje), listOf("BAJO", "MEDIO", "ALTO"), { Textos.cilindraje(it) }) { cilindraje = it }
+            Text(
+                "Si cambias el cilindraje, se recalculan las frecuencias que no hayas personalizado.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Selector("Año", anio?.toString() ?: "", (anioActual + 1 downTo 1980).toList(), { it.toString() }) { anio = it }
+
+            Selector("Tipo de moto (define la silueta)", Siluetas.nombre(tipo), Siluetas.tipos, { Siluetas.nombre(it) }) { tipo = it }
+            Tarjeta {
+                SiluetaMoto(tipo, Modifier.fillMaxWidth().height(120.dp), MaterialTheme.colorScheme.primary)
+            }
+
+            CampoNumero("Kilometraje actual (km)", km) { km = it }
+            CampoNumero("Kilómetros que recorres por semana (km)", semana) { semana = it }
+
+            OutlinedButton(
+                onClick = { selectorFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (foto == null) "Agregar foto (opcional)" else "Cambiar foto") }
+            if (foto != null) {
+                FotoMoto(foto, tipo, Modifier.fillMaxWidth().height(160.dp).clip(MaterialTheme.shapes.medium))
+                TextButton(onClick = { foto = null }) { Text("Quitar foto y usar la silueta") }
+            }
+
+            Button(
+                onClick = {
+                    vm.editarMoto(
+                        moto.copy(
+                            marca = marcaFinal, modelo = modeloFinal, anio = anio ?: moto.anio,
+                            cilindraje = cilindraje, kmActual = km.toIntOrNull() ?: moto.kmActual,
+                            kmPorSemana = semana.toIntOrNull() ?: moto.kmPorSemana, foto = foto, tipo = tipo
+                        )
+                    ) { nav.popBackStack() }
+                },
+                enabled = valido,
+                modifier = Modifier.fillMaxWidth().height(50.dp)
+            ) { Text("Guardar cambios", fontWeight = FontWeight.Bold) }
+        }
     }
 }

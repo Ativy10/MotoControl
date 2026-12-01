@@ -25,22 +25,30 @@ data class Plantilla(
 object Plantillas {
     private val lista = listOf(
         Plantilla("Aceite de motor", "🛢", "CAMBIO", 2500, 3000, 5000, true),
-        Plantilla("Filtro de aceite", "⚙", "CAMBIO", 5000, 6000, 10000, false),
+        Plantilla("Filtro de aceite", "⚙", "CAMBIO", 5000, 6000, 10000, true),
         Plantilla("Filtro de aire", "💨", "CAMBIO", 6000, 8000, 12000, true),
         Plantilla("Bujía", "⚡", "CAMBIO", 8000, 10000, 16000, true),
-        Plantilla("Kit de arrastre", "⛓", "CAMBIO", 15000, 20000, 25000, true),
-        Plantilla("Lubricación de cadena", "🔧", "REVISION", 500, 500, 500, false),
-        Plantilla("Pastillas de freno delanteras", "🛑", "CAMBIO", 10000, 12000, 15000, true),
-        Plantilla("Pastillas o bandas traseras", "🛑", "CAMBIO", 12000, 15000, 15000, false),
+        Plantilla("Pastillas delanteras", "🛑", "CAMBIO", 10000, 12000, 15000, true),
+        Plantilla("Pastillas traseras", "🛑", "CAMBIO", 12000, 15000, 15000, true),
+        Plantilla("Plato", "⚙", "CAMBIO", 30000, 40000, 50000, true),
+        Plantilla("Piñón", "⚙", "CAMBIO", 15000, 20000, 25000, true),
+        Plantilla("Cadena", "⛓", "CAMBIO", 15000, 20000, 25000, true),
+        Plantilla("Tensión de cadena", "🔧", "REVISION", 1000, 1000, 1000, true),
+        Plantilla("Lubricación de cadena", "💧", "REVISION", 500, 500, 500, true),
         Plantilla("Llanta delantera", "⭕", "CAMBIO", 15000, 20000, 15000, true),
         Plantilla("Llanta trasera", "⭕", "CAMBIO", 12000, 15000, 12000, true),
-        Plantilla("Líquido de frenos", "💧", "CAMBIO", 20000, 20000, 20000, false),
-        Plantilla("Refrigerante", "❄", "CAMBIO", 20000, 20000, 20000, false, soloMedioAlto = true),
+        Plantilla("Líquido de freno delantero", "💧", "CAMBIO", 20000, 20000, 20000, true),
+        Plantilla("Líquido de freno trasero", "💧", "CAMBIO", 20000, 20000, 20000, true),
+        Plantilla("Refrigerante", "❄", "CAMBIO", 20000, 20000, 20000, true, soloMedioAlto = true),
         Plantilla("Aceite de suspensión", "🔩", "CAMBIO", 20000, 20000, 20000, false),
         Plantilla("Batería", "🔋", "CAMBIO", 25000, 25000, 25000, false),
         Plantilla("Calibración de válvulas", "🔍", "REVISION", 10000, 12000, 12000, false),
         Plantilla("Revisión general", "📋", "REVISION", 5000, 5000, 5000, true)
     )
+
+    /** Frecuencia de referencia de un consumible para una categoría; null si el nombre no está en la lista. */
+    fun frecuencia(nombre: String, categoria: String): Int? =
+        lista.firstOrNull { it.nombre == nombre }?.km(categoria)
 
     fun crear(motoId: Long, categoria: String, kmActual: Int): List<Consumible> =
         lista

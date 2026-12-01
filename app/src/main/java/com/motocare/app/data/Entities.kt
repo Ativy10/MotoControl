@@ -15,7 +15,8 @@ data class Moto(
     val kmActual: Int,
     val kmPorSemana: Int,
     val foto: String? = null,
-    val configurada: Boolean = false // true cuando el usuario ya cargó sus últimos cambios
+    val configurada: Boolean = false, // true cuando el usuario ya cargó sus últimos cambios
+    val tipo: String? = null         // CALLE | DEPORTIVA | SCOOTER | DOBLE_PROPOSITO | CUSTOM | AVENTURA
 )
 
 @Entity(

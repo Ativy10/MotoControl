@@ -24,6 +24,9 @@ interface MotoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertarTodas(l: List<Moto>)
 
+    @Update
+    suspend fun actualizar(m: Moto)
+
     @Query("DELETE FROM motos WHERE id = :id")
     suspend fun borrar(id: Long)
 

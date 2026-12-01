@@ -13,17 +13,29 @@ android {
         applicationId = "com.motocare.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+
+    // Llave de firma fija: así cada APK nuevo se instala encima del anterior sin borrar los datos.
+    // Es una llave de uso personal guardada en el repositorio. Si algún día publicas en Google Play,
+    // crea una llave propia y privada, y no la subas a GitHub.
+    signingConfigs {
+        create("motocare") {
+            storeFile = rootProject.file("motocare.keystore")
+            storePassword = "motocare123"
+            keyAlias = "motocare"
+            keyPassword = "motocare123"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("motocare")
+        }
         release {
             isMinifyEnabled = false
-            // Para uso personal: el APK release se firma con la llave de depuración
-            // y se puede instalar directamente. Si algún día publicas en Play Store,
-            // crea tu propia llave y reemplaza esta línea.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("motocare")
         }
     }
 

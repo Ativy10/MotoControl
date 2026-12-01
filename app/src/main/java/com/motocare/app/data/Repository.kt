@@ -36,16 +36,33 @@ class Repository(private val db: AppDatabase) {
 
     suspend fun agregarMoto(
         marca: String, modelo: String, anio: Int, cilindraje: String,
-        km: Int, kmSemana: Int, foto: String?
+        km: Int, kmSemana: Int, foto: String?, tipo: String?
     ): Long = db.withTransaction {
         val id = db.motos().insertar(
-            Moto(marca = marca, modelo = modelo, anio = anio, cilindraje = cilindraje, kmActual = km, kmPorSemana = kmSemana, foto = foto)
+            Moto(marca = marca, modelo = modelo, anio = anio, cilindraje = cilindraje, kmActual = km, kmPorSemana = kmSemana, foto = foto, tipo = tipo)
         )
         db.consumibles().insertarTodos(Plantillas.crear(id, cilindraje, km))
         // Si la marca o el modelo son nuevos, quedan guardados en el catálogo para la próxima vez
         val marcaId = db.catalogo().idMarca(marca) ?: db.catalogo().insertarMarca(CatMarca(nombre = marca))
         if (marcaId > 0) db.catalogo().insertarModelo(CatModelo(marcaId = marcaId, nombre = modelo, cilindraje = cilindraje))
         id
+    }
+
+    /** Edita los datos de una moto. Si cambia la categoría de cilindraje, ajusta las frecuencias que no se hayan personalizado. */
+    suspend fun actualizarMoto(nueva: Moto) = db.withTransaction {
+        val vieja = db.motos().obtener(nueva.id)
+        if (vieja != null) {
+            db.motos().actualizar(nueva.copy(configurada = vieja.configurada))
+            val marcaId = db.catalogo().idMarca(nueva.marca) ?: db.catalogo().insertarMarca(CatMarca(nombre = nueva.marca))
+            if (marcaId > 0) db.catalogo().insertarModelo(CatModelo(marcaId = marcaId, nombre = nueva.modelo, cilindraje = nueva.cilindraje))
+            if (vieja.cilindraje != nueva.cilindraje) {
+                for (c in db.consumibles().todos()) {
+                    if (c.motoId != nueva.id || c.frecuenciaKm != c.frecuenciaBaseKm) continue
+                    val f = Plantillas.frecuencia(c.nombre, nueva.cilindraje) ?: continue
+                    db.consumibles().actualizar(c.copy(frecuenciaKm = f, frecuenciaBaseKm = f))
+                }
+            }
+        }
     }
 
     suspend fun borrarMoto(id: Long) = db.motos().borrar(id)

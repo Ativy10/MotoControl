@@ -5,7 +5,9 @@ Control de mantenimiento para tu moto, **100% local**: sin cuenta, sin servidore
 
 ## Qué incluye la etapa 1
 
-- Varias motos, con foto opcional, kilometraje actual y kilómetros por semana.
+- Varias motos, con foto opcional (o la silueta de su tipo), kilometraje actual y kilómetros por semana.
+- Se puede editar la moto después de registrarla (marca, modelo, año, cilindraje, tipo, foto y kilometraje).
+- Íconos propios para cada componente, en una cuadrícula de anillos de desgaste.
 - Catálogo precargado de marcas y modelos frecuentes en Colombia, editable: al escribir una marca o
   modelo nuevo queda guardado.
 - Consumibles con medidor de desgaste (verde, ámbar y rojo), frecuencias por cilindraje y
@@ -32,8 +34,9 @@ gestión del catálogo desde la app y extras opcionales (gastos, widget).
 5. Descomprímelo, pasa `app-release.apk` al teléfono e instálalo (Android te pedirá permitir
    instalar apps de esta fuente).
 
-El APK *release* se firma con la llave de depuración para que sea instalable directamente.
-Es suficiente para uso personal; para publicar en Google Play necesitarías tu propia llave.
+Los APK se firman con la llave `motocare.keystore` incluida en el repositorio. Como la llave es siempre la
+misma, cada APK nuevo se instala encima del anterior sin borrar tus datos. Es suficiente para uso personal;
+para publicar en Google Play crea una llave propia y privada (no la subas a GitHub).
 
 Si la compilación falla, copia el error de la pestaña Actions y envíalo para corregirlo.
 

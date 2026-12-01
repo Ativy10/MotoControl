@@ -21,6 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as itemsGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -68,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.motocare.app.data.Moto
@@ -92,7 +97,7 @@ fun BienvenidaScreen(vm: MainViewModel, onContinuar: () -> Unit) {
                     "El mantenimiento de tu moto, siempre al día. Todo se guarda solo en tu teléfono, sin cuenta ni Internet.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(32.dp))
                 OutlinedTextField(
@@ -155,19 +160,19 @@ private fun PanelMoto(vm: MainViewModel, nav: NavController, m: Moto, motos: Lis
     val consumibles by remember(m.id) { vm.consumibles(m.id) }.collectAsState(initial = emptyList())
     var verTodos by remember { mutableStateOf(false) }
     var dialogoKm by remember { mutableStateOf(false) }
-    val visibles = consumibles
-        .filter { verTodos || it.visible }
-        .sortedBy { com.motocare.app.data.Calc.porcentaje(it, m.kmActual) }
+    val visibles = consumibles.filter { verTodos || it.visible }
     val fondoTablero = if (isSystemInDarkTheme()) Colores.Asfalto else Colores.Tinta
     val gris = Color(0xFFA7B0BE)
 
-    LazyColumn(
-        modifier.fillMaxSize(),
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (motos.size > 1) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     motos.forEach { x ->
                         FilterChip(
@@ -180,15 +185,25 @@ private fun PanelMoto(vm: MainViewModel, nav: NavController, m: Moto, motos: Lis
             }
         }
 
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = fondoTablero)
             ) {
-                FotoMoto(m.foto, Modifier.fillMaxWidth().height(150.dp))
-                Column(Modifier.padding(20.dp)) {
-                    Text("${m.marca} ${m.modelo} · ${m.anio}", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(14.dp))
+                FotoMoto(m.foto, Siluetas.tipoMoto(m), Modifier.fillMaxWidth().height(150.dp))
+                Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${m.marca} ${m.modelo} · ${m.anio}",
+                            color = Color.White, fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { nav.navigate("editar/${m.id}") }) {
+                            Text("Editar moto", color = Color(0xFF8CA6FF), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Kilometraje actual", color = gris, style = MaterialTheme.typography.labelMedium)
@@ -207,7 +222,7 @@ private fun PanelMoto(vm: MainViewModel, nav: NavController, m: Moto, motos: Lis
         }
 
         if (!m.configurada) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Card(
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
@@ -215,7 +230,7 @@ private fun PanelMoto(vm: MainViewModel, nav: NavController, m: Moto, motos: Lis
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Carga tus últimos cambios", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(
-                            "Mientras no lo hagas, todas las barras aparecen llenas aunque tu moto ya tenga kilómetros encima.",
+                            "Mientras no lo hagas, todos los anillos aparecen llenos aunque tu moto ya tenga kilómetros encima.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -225,19 +240,19 @@ private fun PanelMoto(vm: MainViewModel, nav: NavController, m: Moto, motos: Lis
             }
         }
 
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Consumibles", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("Mis componentes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 TextButton(onClick = { verTodos = !verTodos }) { Text(if (verTodos) "Solo principales" else "Ver todos") }
             }
         }
 
-        items(visibles, key = { it.id }) { c ->
-            BarraConsumible(c, m.kmActual) { nav.navigate("consumible/${c.id}") }
+        itemsGrid(visibles, key = { it.id }) { c ->
+            AnilloConsumible(c, m.kmActual) { nav.navigate("consumible/${c.id}") }
         }
 
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { nav.navigate("historial/${m.id}") }, modifier = Modifier.weight(1f)) { Text("Historial", maxLines = 1) }
                 OutlinedButton(onClick = { nav.navigate("recordatorios/${m.id}") }, modifier = Modifier.weight(1f)) { Text("Recordatorios", maxLines = 1) }
                 OutlinedButton(onClick = { nav.navigate("menu/${m.id}") }, modifier = Modifier.weight(1f)) { Text("Menú", maxLines = 1) }
@@ -328,7 +343,7 @@ fun PerfilScreen(vm: MainViewModel, nav: NavController) {
                     )
                 ) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FotoMoto(x.foto, Modifier.size(56.dp).clip(MaterialTheme.shapes.small))
+                        FotoMoto(x.foto, Siluetas.tipoMoto(x), Modifier.size(56.dp).clip(MaterialTheme.shapes.small))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text("${x.marca} ${x.modelo}", fontWeight = FontWeight.Bold)
@@ -337,6 +352,9 @@ fun PerfilScreen(vm: MainViewModel, nav: NavController) {
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                        IconButton(onClick = { nav.navigate("editar/${x.id}") }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Editar moto", tint = MaterialTheme.colorScheme.primary)
                         }
                         IconButton(onClick = { porBorrar = x }) {
                             Icon(Icons.Filled.Delete, contentDescription = "Eliminar moto", tint = MaterialTheme.colorScheme.error)

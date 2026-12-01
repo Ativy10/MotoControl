@@ -75,12 +75,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun agregarMoto(
         marca: String, modelo: String, anio: Int, cilindraje: String,
-        km: Int, kmSemana: Int, foto: String?, listo: (Long) -> Unit
+        km: Int, kmSemana: Int, foto: String?, tipo: String?, listo: (Long) -> Unit
     ) {
         viewModelScope.launch {
-            val id = repo.agregarMoto(marca, modelo, anio, cilindraje, km, kmSemana, foto)
+            val id = repo.agregarMoto(marca, modelo, anio, cilindraje, km, kmSemana, foto, tipo)
             seleccionar(id)
             listo(id)
+        }
+    }
+
+    fun editarMoto(moto: Moto, listo: () -> Unit) {
+        viewModelScope.launch {
+            repo.actualizarMoto(moto)
+            listo()
         }
     }
 
