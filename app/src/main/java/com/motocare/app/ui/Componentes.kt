@@ -300,7 +300,7 @@ fun SiluetaMoto(tipo: String?, modifier: Modifier = Modifier, tinte: Color = Mat
     Image(
         painter = painterResource(Siluetas.recurso(tipo)),
         contentDescription = null,
-        colorFilter = ColorFilter.tint(tinte),
+        /** colorFilter = ColorFilter.tint(tinte), */ 
         contentScale = ContentScale.Fit,
         modifier = modifier
     )
