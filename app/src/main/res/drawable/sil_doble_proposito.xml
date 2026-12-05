@@ -78,7 +78,7 @@
         android:fillColor="#556B3E"
         android:strokeColor="#263A47"
         android:strokeWidth="2.8"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M74,34 Q90,24 104,31 L98,42 L74,41 Z" />
 
     <!-- Horquilla delantera y careta -->

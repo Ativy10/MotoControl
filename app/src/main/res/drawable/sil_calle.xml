@@ -59,13 +59,13 @@
         android:pathData="M68,48 L84,36 L96,48 L78,56 Z"
         android:strokeColor="#E86F2C"
         android:strokeWidth="3"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:fillColor="#00000000" />
     <path
         android:pathData="M68,48 L84,36 L96,48 L78,56 Z"
         android:strokeColor="#263A47"
         android:strokeWidth="1.4"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:fillColor="#00000000" />
 
     <!-- Colín y asiento -->
@@ -85,7 +85,7 @@
         android:fillColor="#E86F2C"
         android:strokeColor="#263A47"
         android:strokeWidth="2.8"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M68,34 Q86,23 104,31 L98,42 L70,41 Z" />
 
     <!-- Horquilla delantera y faro -->

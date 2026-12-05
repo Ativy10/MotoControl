@@ -40,7 +40,7 @@
         android:fillColor="#3A4E5C"
         android:strokeColor="#263A47"
         android:strokeWidth="2.5"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M22,38 L48,38 L48,56 L24,56 Q20,48 22,38 Z" />
 
     <!-- Escape -->
@@ -62,7 +62,7 @@
         android:fillColor="#385A73"
         android:strokeColor="#263A47"
         android:strokeWidth="2.8"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M72,34 Q90,23 108,29 L124,44 L106,58 L70,58 Z" />
     <path
         android:fillColor="#7D8B94"

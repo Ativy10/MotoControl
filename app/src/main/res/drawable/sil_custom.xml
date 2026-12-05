@@ -68,7 +68,7 @@
         android:fillColor="#385A73"
         android:strokeColor="#263A47"
         android:strokeWidth="2.8"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M70,34 Q88,24 104,31 L98,42 L70,41 Z" />
     <path
         android:fillColor="#E06A2B"
@@ -85,7 +85,7 @@
         android:strokeColor="#263A47"
         android:strokeWidth="3"
         android:strokeLineCap="round"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:fillColor="#00000000" />
     <path
         android:fillColor="#DCE6EC"

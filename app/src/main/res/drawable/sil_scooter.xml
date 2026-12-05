@@ -47,7 +47,7 @@
         android:fillColor="#F4C44E"
         android:strokeColor="#263A47"
         android:strokeWidth="2.8"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M26,56 Q26,42 44,42 L74,44 L82,56 L104,55 L112,24 Q115,18 124,22 Q130,28 126,54 L106,62 L76,62 L66,57 L34,60 Z" />
 
     <!-- Acento rojo en escudo y panel lateral -->

@@ -52,7 +52,7 @@
         android:fillColor="#D93829"
         android:strokeColor="#263A47"
         android:strokeWidth="2.6"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M22,34 L52,38 L46,45 L24,41 Z" />
 
     <!-- Asiento -->
@@ -74,7 +74,7 @@
         android:fillColor="#D93829"
         android:strokeColor="#263A47"
         android:strokeWidth="2.8"
-        android:strokeLinejoin="round"
+        android:strokeLineJoin="round"
         android:pathData="M68,36 Q88,24 108,30 L124,44 L106,54 L94,45 L68,43 Z" />
 
     <!-- Cúpula / parabrisas ahumado -->
